@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Smart Leave System</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="login-screen" class="screen active">
+        <div class="auth-shell">
+          <div class="auth-card">
+            <div class="brand">
+              <div class="brand-copy">
+                <h1>AI Smart Leave System</h1>
+                <p>College Leave & Student Risk Portal</p>
+              </div>
+            </div>
+
+            <form id="login-form" class="login-form" novalidate>
+              <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" aria-describedby="login-message" aria-invalid="false" />
+              </div>
+
+              <div class="field">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                  <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="login-message" aria-invalid="false" />
+                  <button type="button" id="toggle-password" class="toggle-password" aria-label="Show password" aria-controls="password" aria-pressed="false">Show</button>
+                </div>
+              </div>
+
+              <button id="login-submit" type="submit" class="primary-btn">Login</button>
+            </form>
+
+            <div id="login-message" class="message" role="alert" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard-screen" class="screen">
+        <div class="app-layout">
+          <aside id="sidebar" class="sidebar"></aside>
+
+          <div class="main-panel">
+            <header class="topbar">
+              <div class="title-group">
+                <button id="sidebar-toggle" class="icon-button mobile-only" type="button">☰</button>
+                <div>
+                  <div class="page-kicker">Welcome</div>
+                  <h2 id="page-title">Dashboard</h2>
+                </div>
+              </div>
+
+              <div class="header-actions">
+                <button type="button" class="icon-button" aria-label="Notifications">
+                  🔔 <span id="notification-badge" class="badge-warning">0</span>
+                </button>
+                <div class="profile-pill">
+                  <span id="profile-name">User</span>
+                  <small id="profile-role">Role</small>
+                </div>
+                <button id="logout-btn" class="ghost-button" type="button">Logout</button>
+              </div>
+            </header>
+
+            <main id="dashboard-content" class="dashboard-content"></main>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
