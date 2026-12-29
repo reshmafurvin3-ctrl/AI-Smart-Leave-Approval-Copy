@@ -103,10 +103,10 @@ export default function LeaveApplicationForm({ remainingBalance = 9.5, onSubmitL
         documentType: selectedFile ? selectedFile.type : null,
         documentSizeKb: selectedFile ? Math.max(1, Math.round(selectedFile.size / 1024)) : 0,
       };
-      onSubmitLeave?.(newEntry);
+      await onSubmitLeave?.(newEntry);
       setFeedback({
         type: 'success',
-        text: `Leave application submitted (${calculatedDays} ${calculatedDays === 1 ? 'day' : 'days'}) and queued for Faculty review.`,
+        text: `Leave application submitted (${calculatedDays} ${calculatedDays === 1 ? 'day' : 'days'}) added to this local preview only.`,
       });
       setForm({
         leaveType: 'Medical',
@@ -320,7 +320,7 @@ export default function LeaveApplicationForm({ remainingBalance = 9.5, onSubmitL
             disabled={submitting}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:opacity-60"
           >
-            {submitting ? 'Submitting...' : 'Submit Application'}
+            {submitting ? 'Submitting...' : 'Add to preview'}
           </button>
         </div>
       </form>

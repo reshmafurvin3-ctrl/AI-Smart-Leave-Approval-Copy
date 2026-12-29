@@ -1,3 +1,4 @@
+import LiveWorkspace from './components/layout/LiveWorkspace';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoadingState from './components/common/LoadingState';
@@ -7,7 +8,7 @@ import FacultyDashboard from './pages/faculty/FacultyDashboard';
 import HodDashboard from './pages/hod/HodDashboard';
 
 function RoleRoute({ allowedRoles, children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, authMode } = useAuth();
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
@@ -20,11 +21,12 @@ function RoleRoute({ allowedRoles, children }) {
     const home = user.role === 'student' ? '/student' : user.role === 'faculty' ? '/faculty' : '/hod';
     return <Navigate to={home} replace />;
   }
+  if (authMode === 'supabase' && user.role !== 'student') return <LiveWorkspace base={user.role === 'faculty' ? '/faculty' : '/hod'} role={user.role === 'faculty' ? 'Faculty' : 'HOD'} />;
   return children;
 }
 
 function HomeRedirect() {
-  const { user, loading } = useAuth();
+  const { user, loading, authMode } = useAuth();
   if (loading) return <LoadingState />;
   if (!user) return <Navigate to="/login" replace />;
   if (user.role === 'student') return <Navigate to="/student" replace />;

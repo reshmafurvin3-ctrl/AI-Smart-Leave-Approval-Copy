@@ -1,19 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
-import {
-  Bell,
-  BrainCircuit,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  FileCheck2,
-  FilePlus2,
-  FileText,
-  History,
-  LayoutDashboard,
-  ShieldAlert,
-  User,
-} from 'lucide-react';
+import { useState } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
+import { LayoutDashboard, FilePlus2, History, CalendarDays, Bell, User, BookOpen, Wallet, Clock, CheckCircle2, Sparkles, ArrowUpRight, GraduationCap } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { INITIAL_LEAVE_APPLICATIONS, INITIAL_NOTIFICATIONS } from '../../data/mockData';
 import DashboardLayout from '../../components/layout/DashboardLayout';
@@ -22,451 +9,83 @@ import StatusBadge from '../../components/common/StatusBadge';
 import DataTable from '../../components/common/DataTable';
 import LeaveApplicationForm from '../../components/leave/LeaveApplicationForm';
 import LeaveCalendar from '../../components/leave/LeaveCalendar';
-import DocumentPreviewModal from '../../components/leave/DocumentPreviewModal';
+
+function AttendanceChart() {
+  return <section className="panel chart-panel">
+    <div className="panel-heading"><div><span className="eyebrow">ACADEMIC ACTIVITY</span><h2>Attendance overview</h2><p>Sample monthly attendance trend</p></div><span className="soft-pill">This semester</span></div>
+    <div className="chart-wrap">
+      <svg viewBox="0 0 600 200" role="img" aria-label="Sample attendance rises from 76 percent in August to 81.4 percent in December" preserveAspectRatio="none">
+        <defs><linearGradient id="attendanceFill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#8b5cf6" stopOpacity=".25"/><stop offset="1" stopColor="#8b5cf6" stopOpacity=".015"/></linearGradient></defs>
+        {[20,65,110,155].map(y => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="#eae6f1" strokeDasharray="4 5"/>)}
+        <path d="M0 137 C55 137 72 100 120 105 S196 119 240 91 S312 65 360 74 S431 94 480 67 S553 49 600 53 L600 180 L0 180 Z" fill="url(#attendanceFill)"/>
+        <path d="M0 137 C55 137 72 100 120 105 S196 119 240 91 S312 65 360 74 S431 94 480 67 S553 49 600 53" fill="none" stroke="#7044d6" strokeWidth="3.5" strokeLinecap="round"/>
+      </svg>
+      <div className="chart-months">{['Aug','Sep','Oct','Nov','Dec'].map(m => <span key={m}>{m}</span>)}</div>
+    </div>
+  </section>;
+}
 
 export default function StudentDashboard() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-
-  const [requests, setRequests] = useState(() =>
-    INITIAL_LEAVE_APPLICATIONS.filter((item) => item.studentId === 'stu-1')
-  );
-  const [notifications, setNotifications] = useState(() =>
-    INITIAL_NOTIFICATIONS.filter((item) => item.role === 'student')
-  );
-  const [selectedDocLeave, setSelectedDocLeave] = useState(null);
-
-  const attendance = user?.attendance || {
-    percentage: 81.4,
-    totalWorkingDays: 102,
-    presentDays: 83,
-    absentDays: 19,
-  };
-  const balance = user?.leaveBalance || { entitledDays: 15, usedDays: 5.5, remainingDays: 9.5 };
-  const riskPreview = user?.aiRiskPreview || {
-    isPreview: true,
-    riskLevel: 'MEDIUM',
-    note: 'Sample UI Preview — Trained ML model connects in Phase 7.',
-    factors: ['Attendance is 81.4%, close to the 75% threshold'],
-    preventiveAction: 'Attend upcoming classes consistently.',
-  };
-
-  const latestPending = useMemo(
-    () => requests.find((r) => ['SUBMITTED', 'UNDER_REVIEW', 'FACULTY_APPROVED'].includes(r.status)) || requests[0],
-    [requests]
-  );
-
-  function handleMarkNotificationRead(id) {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  }
-
-  function handleNewLeaveSubmit(entry) {
-    const nextCode = `LV-2026-00${108 + requests.length}`;
-    const created = {
-      id: `lv-local-${Date.now()}`,
-      leaveCode: nextCode,
-      studentId: 'stu-1',
-      studentName: user?.fullName || 'Aarav Sharma',
-      registerNumber: user?.registerNumber || '2024-AIDS-014',
-      className: user?.className || 'III Year — Sec A',
-      attendancePct: attendance.percentage,
-      ...entry,
-      status: 'SUBMITTED',
-      riskLevel: riskPreview.riskLevel,
-      documentVerified: entry.documentName ? 'PENDING' : 'NOT_REQUIRED',
-      facultyRemarks: '',
-      hodRemarks: '',
-      submittedAt: 'Just now',
-      aiPreview: {
-        isPreview: true,
-        approvalLikelihood: entry.emergencyMode === 'EMERGENCY' ? 85 : 74,
-        confidence: 79,
-        recommendation: 'Preview estimate — final trained model connects in Phase 7.',
-      },
-    };
-    setRequests((prev) => [created, ...prev]);
-    setNotifications((prev) => [
-      {
-        id: `notif-${Date.now()}`,
-        role: 'student',
-        title: 'Leave Application Submitted',
-        message: `${nextCode} (${entry.leaveType}, ${entry.leaveDays} days) has been submitted for Faculty review.`,
-        category: entry.emergencyMode === 'EMERGENCY' ? 'EMERGENCY' : 'INFO',
-        timestamp: 'Just now',
-        read: false,
-      },
-      ...prev,
-    ]);
-  }
-
+  const { user, authMode } = useAuth();
+  const preview = authMode === 'preview';
+  const [requests, setRequests] = useState(() => preview ? INITIAL_LEAVE_APPLICATIONS.filter(r => r.studentId === 'stu-1') : []);
+  const [notifications, setNotifications] = useState(() => preview ? INITIAL_NOTIFICATIONS.filter(n => n.role === 'student') : []);
+  const attendance = preview ? user?.attendance : null;
+  const balance = preview ? user?.leaveBalance : null;
+  const pending = requests.filter(r => ['SUBMITTED','UNDER_REVIEW','FACULTY_APPROVED'].includes(r.status)).length;
+  const approved = requests.filter(r => r.status === 'HOD_APPROVED').length;
   const navItems = [
-    { to: '/student', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/student/apply', label: 'Apply Leave', icon: FilePlus2 },
-    { to: '/student/history', label: 'Leave History', icon: History },
-    { to: '/student/calendar', label: 'Leave Calendar', icon: CalendarDays },
-    {
-      to: '/student/notifications',
-      label: 'Notifications',
-      icon: Bell,
-      badge: notifications.filter((n) => !n.read).length,
-    },
-    { to: '/student/profile', label: 'My Profile', icon: User },
+    {to:'/student',label:'Overview',icon:LayoutDashboard,end:true},
+    ...(preview ? [{to:'/student/apply',label:'Apply for leave',icon:FilePlus2}] : []),
+    {to:'/student/history',label:'Leave history',icon:History},
+    ...(preview ? [{to:'/student/calendar',label:'Leave calendar',icon:CalendarDays}] : []),
+    {to:'/student/notifications',label:'Notifications',icon:Bell},
+    {to:'/student/profile',label:'My profile',icon:User}
   ];
-
-  const historyColumns = [
-    {
-      key: 'leaveCode',
-      label: 'Leave ID',
-      sortable: true,
-      render: (r) => <span className="font-semibold text-slate-900">{r.leaveCode}</span>,
-    },
-    {
-      key: 'leaveType',
-      label: 'Type & Session',
-      sortable: true,
-      render: (r) => (
-        <div>
-          <p className="font-medium text-slate-900">{r.leaveType}</p>
-          <p className="text-xs text-slate-500">{r.durationType.replace(/_/g, ' ')}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'startDate',
-      label: 'Dates',
-      sortable: true,
-      render: (r) => (
-        <div>
-          <p className="text-slate-800">{r.startDate === r.endDate ? r.startDate : `${r.startDate} → ${r.endDate}`}</p>
-          <p className="text-xs text-slate-500">{r.leaveDays} {r.leaveDays === 1 ? 'day' : 'days'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'reason',
-      label: 'Reason',
-      render: (r) => <p className="max-w-xs text-xs leading-relaxed text-slate-600">{r.reason}</p>,
-    },
-    {
-      key: 'status',
-      label: 'Approval Status',
-      sortable: true,
-      render: (r) => (
-        <div className="space-y-1">
-          <StatusBadge value={r.status} />
-          {(r.hodRemarks || r.facultyRemarks) && (
-            <p className="max-w-xs text-[11px] text-slate-500">{r.hodRemarks || r.facultyRemarks}</p>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: 'documentName',
-      label: 'Document',
-      render: (r) =>
-        r.documentName ? (
-          <button
-            type="button"
-            onClick={() => setSelectedDocLeave(r)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            <FileText className="h-3.5 w-3.5" /> View
-          </button>
-        ) : (
-          <span className="text-xs text-slate-400">None</span>
-        ),
-    },
+  function addRequest(entry) {
+    setRequests(prev => [{...entry,id:'local-'+Date.now(),leaveCode:'PREVIEW-'+(prev.length+1),status:'SUBMITTED'}, ...prev]);
+  }
+  function markRead(id) { setNotifications(prev => prev.map(n => n.id === id ? {...n,read:true} : n)); }
+  const columns = [
+    {key:'leaveCode',label:'Request',sortable:true},
+    {key:'leaveType',label:'Leave type',sortable:true},
+    {key:'startDate',label:'Start date',sortable:true},
+    {key:'status',label:'Status',render:r => <StatusBadge value={r.status}/>}
   ];
-
-  const overviewView = (
-    <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Attendance"
-          value={`${attendance.percentage}%`}
-          subtitle={`${attendance.presentDays} present / ${attendance.totalWorkingDays} working days`}
-          icon={CheckCircle2}
-          tone="emerald"
-        />
-        <StatCard
-          title="Total Leaves Taken"
-          value={`${balance.usedDays} Days`}
-          subtitle={`Out of ${balance.entitledDays} policy days`}
-          icon={Clock}
-          tone="indigo"
-        />
-        <StatCard
-          title="Remaining Leave"
-          value={`${balance.remainingDays} Days`}
-          subtitle="Configurable institutional policy"
-          icon={FileCheck2}
-          tone="sky"
-        />
-        <StatCard
-          title="Student Risk Status"
-          value={riskPreview.riskLevel}
-          subtitle="Sample UI preview (Phase 7 ML)"
-          icon={ShieldAlert}
-          tone={riskPreview.riskLevel === 'HIGH' ? 'rose' : riskPreview.riskLevel === 'MEDIUM' ? 'amber' : 'emerald'}
-          badge={<StatusBadge value={riskPreview.riskLevel} />}
-        />
+  const profile = <section className="panel"><div className="panel-heading"><div><span className="eyebrow">STUDENT DETAILS</span><h2>Academic profile</h2></div><div className="icon-tile"><User size={20}/></div></div>
+    <dl className="profile-list">{[['Name',user?.fullName],['Register number',user?.registerNumber],['Department',user?.department],['Class',user?.className],['Email',user?.email]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not available'}</dd></div>)}</dl></section>;
+  const history = <DataTable title="Leave applications" subtitle={preview ? 'Sample requests in this preview session' : 'Leave records are currently unavailable.'} data={requests} columns={columns} searchKeys={['leaveCode','leaveType']} />;
+  const overview = <div className="dashboard-stack">
+    <section className="welcome-banner">
+      <div className="banner-copy"><span className="banner-kicker"><GraduationCap size={15}/> STUDENT WORKSPACE</span>
+        <h1>Welcome back, {user?.fullName?.split(' ')[0] || 'student'}.</h1>
+        <p>Track your attendance, manage leave requests, and stay on top of your academic journey.</p>
+        {preview && <Link className="banner-button" to="/student/apply"><FilePlus2 size={17}/> New leave request <ArrowUpRight size={16}/></Link>}
       </div>
-
-      {/* AI Prediction + Risk Insights Row */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-7">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                <BrainCircuit className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">AI Leave Approval Prediction</h3>
-                <p className="text-xs text-slate-500">Advisory decision support — Faculty &amp; HOD retain final authority</p>
-              </div>
-            </div>
-            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-600/20">
-              Preview Placeholder (Phase 7 ML)
-            </span>
-          </div>
-
-          {latestPending ? (
-            <div className="mt-4 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-4">
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">Latest Request: {latestPending.leaveCode}</p>
-                  <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                    {latestPending.leaveType} ({latestPending.startDate})
-                  </p>
-                </div>
-                <StatusBadge value={latestPending.status} />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 p-4">
-                  <p className="text-xs font-medium text-slate-500">Estimated Approval Likelihood</p>
-                  <p className="mt-1 text-2xl font-bold text-indigo-700">
-                    {latestPending.aiPreview?.approvalLikelihood ?? 75}%
-                  </p>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-indigo-600"
-                      style={{ width: `${latestPending.aiPreview?.approvalLikelihood ?? 75}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 p-4">
-                  <p className="text-xs font-medium text-slate-500">Model Confidence (Mock Preview)</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900">
-                    {latestPending.aiPreview?.confidence ?? 80}%
-                  </p>
-                  <p className="mt-1.5 text-xs text-slate-500">
-                    {latestPending.aiPreview?.recommendation}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-slate-500">Submit a leave request to view advisory indicators.</p>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h3 className="text-base font-semibold text-slate-900">Attendance Risk &amp; Profile</h3>
-            <StatusBadge value={riskPreview.riskLevel} />
-          </div>
-
-          <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Register No.</dt>
-              <dd className="font-semibold text-slate-900">{user?.registerNumber}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Department</dt>
-              <dd className="font-semibold text-slate-900">{user?.department}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Class Advisor</dt>
-              <dd className="font-semibold text-slate-900">{user?.mentorName}</dd>
-            </div>
-          </dl>
-
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
-            <p className="font-semibold">Preventive Recommendation ({riskPreview.note})</p>
-            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-amber-800">
-              {riskPreview.factors.map((f, i) => (
-                <li key={i}>{f}</li>
-              ))}
-            </ul>
-            <p className="mt-2 font-medium">{riskPreview.preventiveAction}</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate('/student/apply')}
-            className="mt-4 w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            Apply for Leave
-          </button>
-        </div>
-      </div>
-
-      {/* Recent Leave History */}
-      <DataTable
-        title="Recent Leave Applications & Status"
-        subtitle="Track approvals from submission through Faculty and HOD review."
-        data={requests}
-        columns={historyColumns}
-        searchKeys={['leaveCode', 'leaveType', 'reason']}
-        searchPlaceholder="Search by ID, type, or reason..."
-        filters={[
-          {
-            key: 'status',
-            label: 'Status',
-            options: [
-              { value: 'SUBMITTED', label: 'Submitted' },
-              { value: 'FACULTY_APPROVED', label: 'Faculty Recommended' },
-              { value: 'HOD_APPROVED', label: 'Approved' },
-              { value: 'FACULTY_REJECTED', label: 'Rejected' },
-            ],
-          },
-        ]}
-      />
+      <div className="banner-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-card"><GraduationCap size={47}/><span/><span/></div><div className="art-spark">✦</div></div>
+    </section>
+    <div className="stats-grid">
+      <StatCard title="Overall attendance" value={attendance ? attendance.percentage+'%' : '—'} subtitle={attendance ? attendance.presentDays+' of '+attendance.totalWorkingDays+' days present' : 'No attendance data'} icon={BookOpen} tone="indigo"/>
+      <StatCard title="Leave balance" value={balance ? balance.remainingDays+' days' : '—'} subtitle={balance ? 'Of '+balance.entitledDays+' entitled days' : 'No balance data'} icon={Wallet} tone="sky"/>
+      <StatCard title="Pending requests" value={preview ? pending : '—'} subtitle="Awaiting review" icon={Clock} tone="amber"/>
+      <StatCard title="Approved leaves" value={preview ? approved : '—'} subtitle="Final approvals" icon={CheckCircle2} tone="emerald"/>
     </div>
-  );
-
-  return (
-    <DashboardLayout
-      roleLabel="Student"
-      title="Student Portal"
-      subtitle={`${user?.fullName} • ${user?.registerNumber} • ${user?.className || user?.department}`}
-      navItems={navItems}
-      notifications={notifications}
-      onMarkNotificationRead={handleMarkNotificationRead}
-    >
-      <Routes>
-        <Route index element={overviewView} />
-        <Route
-          path="apply"
-          element={
-            <div className="mx-auto max-w-4xl space-y-6">
-              <LeaveApplicationForm
-                remainingBalance={balance.remainingDays}
-                onSubmitLeave={handleNewLeaveSubmit}
-              />
-            </div>
-          }
-        />
-        <Route
-          path="history"
-          element={
-            <DataTable
-              title="Complete Leave Application History"
-              subtitle="Filter by leave type or approval status."
-              data={requests}
-              columns={historyColumns}
-              searchKeys={['leaveCode', 'leaveType', 'reason']}
-              searchPlaceholder="Search leave history..."
-              filters={[
-                {
-                  key: 'leaveType',
-                  label: 'Type',
-                  options: [
-                    { value: 'Medical', label: 'Medical' },
-                    { value: 'Personal', label: 'Personal' },
-                    { value: 'Family', label: 'Family' },
-                    { value: 'Academic', label: 'Academic' },
-                  ],
-                },
-                {
-                  key: 'status',
-                  label: 'Status',
-                  options: [
-                    { value: 'SUBMITTED', label: 'Submitted' },
-                    { value: 'FACULTY_APPROVED', label: 'Faculty Recommended' },
-                    { value: 'HOD_APPROVED', label: 'Approved' },
-                    { value: 'FACULTY_REJECTED', label: 'Rejected' },
-                  ],
-                },
-              ]}
-            />
-          }
-        />
-        <Route path="calendar" element={<LeaveCalendar leaveRequests={requests} />} />
-        <Route
-          path="notifications"
-          element={
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-base font-semibold text-slate-900">Notifications</h3>
-              <div className="mt-4 divide-y divide-slate-100">
-                {notifications.map((n) => (
-                  <div key={n.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-slate-900">{n.title}</p>
-                        <StatusBadge value={n.category} />
-                      </div>
-                      <p className="mt-1 text-sm text-slate-600">{n.message}</p>
-                      <p className="mt-1 text-xs text-slate-400">{n.timestamp}</p>
-                    </div>
-                    {!n.read && (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkNotificationRead(n.id)}
-                        className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                      >
-                        Mark as Read
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          }
-        />
-        <Route
-          path="profile"
-          element={
-            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-base font-semibold text-slate-900">Student Academic Profile</h3>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Full Name</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{user?.fullName}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Register Number</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{user?.registerNumber}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Department &amp; Class</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{user?.department} ({user?.className})</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Institutional Email</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{user?.email}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Faculty Advisor</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{user?.mentorName}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-xs text-slate-500">Leave Entitlement Policy</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{balance.entitledDays} Days (Configurable)</p>
-                </div>
-              </div>
-            </div>
-          }
-        />
-      </Routes>
-
-      <DocumentPreviewModal
-        open={Boolean(selectedDocLeave)}
-        onClose={() => setSelectedDocLeave(null)}
-        leave={selectedDocLeave}
-      />
-    </DashboardLayout>
-  );
+    <div className="dashboard-columns">
+      {preview ? <AttendanceChart/> : <section className="panel"><h2>Attendance overview</h2><p>Attendance data is currently unavailable.</p></section>}
+      {profile}
+    </div>
+    <section className="insight-panel"><div className="icon-tile"><Sparkles size={22}/></div><div><span className="eyebrow">UI PREVIEW</span><h2>AI insights</h2><p>Insights will appear here when a verified prediction model is connected.</p></div></section>
+    {history}
+  </div>;
+  return <DashboardLayout roleLabel="Student" title="Student dashboard" navItems={navItems} notifications={notifications} onMarkNotificationRead={markRead}>
+    <Routes>
+      <Route index element={overview}/>
+      <Route path="apply" element={preview ? <div className="panel"><p className="preview-note">UI preview · Requests stay in this session and are not sent to a server.</p><LeaveApplicationForm remainingBalance={balance?.remainingDays} onSubmitLeave={addRequest}/></div> : <p>Leave submission is currently unavailable.</p>}/>
+      <Route path="history" element={history}/>
+      <Route path="calendar" element={preview ? <LeaveCalendar leaveRequests={requests}/> : <p>Calendar data is unavailable.</p>}/>
+      <Route path="profile" element={profile}/>
+      <Route path="notifications" element={<section className="panel"><h2>Notifications</h2>{notifications.length ? notifications.map(n => <div className="notification-row" key={n.id}><strong>{n.title}</strong><p>{n.message}</p>{!n.read && <button className="text-link" onClick={() => markRead(n.id)}>Mark read</button>}</div>) : <p>No notifications available.</p>}</section>}/>
+      <Route path="*" element={overview}/>
+    </Routes>
+  </DashboardLayout>;
 }

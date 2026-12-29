@@ -207,6 +207,7 @@ export default function HodDashboard() {
 
   const overviewView = (
     <div className="space-y-6">
+      <section className="welcome-banner role-banner"><div className="banner-copy"><span className="banner-kicker">ROLE WORKSPACE</span><h1>Welcome back, {user?.fullName?.split(' ')[0]}.</h1><p>Review final approvals and monitor department activity.</p></div><div className="banner-art" aria-hidden="true"><div className="art-orbit orbit-two"/><div className="art-card"><GraduationCap size={45}/><span/><span/></div></div></section>
       {/* KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard title="Total Students" value={51} subtitle="Dept enrollment" icon={GraduationCap} tone="indigo" />

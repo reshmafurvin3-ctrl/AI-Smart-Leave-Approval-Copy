@@ -9,6 +9,7 @@ import {
   FileText,
   History,
   LayoutDashboard,
+  GraduationCap,
   ShieldAlert,
   Users,
   XCircle,
@@ -249,6 +250,7 @@ export default function FacultyDashboard() {
 
   const overviewView = (
     <div className="space-y-6">
+      <section className="welcome-banner role-banner"><div className="banner-copy"><span className="banner-kicker">ROLE WORKSPACE</span><h1>Welcome back, {user?.fullName?.split(' ')[0]}.</h1><p>Review leave requests and monitor your assigned students.</p></div><div className="banner-art" aria-hidden="true"><div className="art-orbit orbit-two"/><div className="art-card"><GraduationCap size={45}/><span/><span/></div></div></section>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Assigned Students"

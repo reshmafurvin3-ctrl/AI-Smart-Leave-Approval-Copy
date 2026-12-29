@@ -121,12 +121,12 @@ export default function LoginPage() {
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
               <BrainCircuit className="h-5 w-5 text-emerald-300" />
               <p className="mt-2.5 text-sm font-semibold">Advisory AI Insights</p>
-              <p className="mt-1 text-xs text-slate-400">Approval confidence &amp; shortage risk explanations.</p>
+              <p className="mt-1 text-xs text-slate-400">Risk insights are planned for a future model integration.</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
               <ShieldCheck className="h-5 w-5 text-sky-300" />
               <p className="mt-2.5 text-sm font-semibold">Role-Based Security</p>
-              <p className="mt-1 text-xs text-slate-400">Scoped access &amp; immutable audit logging.</p>
+              <p className="mt-1 text-xs text-slate-400">Role-based access for campus workspaces.</p>
             </div>
           </div>
         </div>
@@ -258,14 +258,14 @@ export default function LoginPage() {
             <div className="mt-6 border-t border-slate-100 pt-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Phase 2 UI Preview Mode
+                  Explore UI preview
                 </span>
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  {isSupabaseConfigured ? 'Auth Ready' : 'Mock Session'}
+                  {isSupabaseConfigured ? 'Auth Ready' : 'Sample data'}
                 </span>
               </div>
               <p className="mt-1 text-xs text-slate-500">
-                Inspect each role dashboard directly while Phase 3/4 backend authentication is pending:
+                Explore sample dashboards without signing in. Changes stay in this session.
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <button
